@@ -176,6 +176,7 @@ import {
 import { buildIdentity } from "./server/api/utils/identity.js";
 import { getUserContext, resolveSystemRole, toLegacyRole } from "./server/api/utils/rbac.js";
 import { startCalendarReminderScheduler } from "./server/jobs/calendar-reminders.js";
+import { startCompassActivityRetryScheduler } from "./server/jobs/compass-activity-retry.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -850,4 +851,5 @@ app.use((req, res) => {
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
   startCalendarReminderScheduler();
+  startCompassActivityRetryScheduler();
 });

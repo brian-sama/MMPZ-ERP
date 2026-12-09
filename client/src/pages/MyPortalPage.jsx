@@ -18,6 +18,24 @@ import API_BASE from '../apiConfig';
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
 
+// Whether an ERP-planned activity has reached Compass for attendance, evidence and review.
+const COMPASS_SYNC_LABELS = {
+    SYNCED: ['badge-success', 'IN COMPASS', 'Available in Compass for attendance, evidence and review.'],
+    FAILED: ['badge-danger', 'NEEDS ATTENTION', 'Could not reach Compass. It will retry automatically every 5 minutes.'],
+};
+
+function CompassSyncBadge({ activity }) {
+    if (activity.isCompassSynced) {
+        return <span className="badge badge-success" title="Recorded in Compass or Compass Mobile.">FROM COMPASS</span>;
+    }
+    const [tone, label, help] = COMPASS_SYNC_LABELS[activity.compass_sync_status]
+        || ['badge-secondary', 'SYNC PENDING', 'Waiting to be sent to Compass.'];
+    const detail = activity.compass_sync_status === 'FAILED' && activity.compass_last_error
+        ? `${help} Last error: ${activity.compass_last_error}`
+        : help;
+    return <span className={`badge ${tone}`} title={detail}>{label}</span>;
+}
+
 export default function MyPortalPage() {
     const { user } = useAuth();
     const [activities, setActivities] = useState([]);
@@ -208,9 +226,7 @@ export default function MyPortalPage() {
                                             <span className={`badge badge-${activity.status === 'draft' ? 'secondary' : 'info'}`}>
                                                 {String(activity.status || 'submitted').toUpperCase()}
                                             </span>
-                                            <span className={`badge ${activity.isCompassSynced ? 'badge-success' : 'badge-secondary'}`}>
-                                                {activity.isCompassSynced ? 'COMPASS SYNCED' : 'ERP PORTAL'}
-                                            </span>
+                                            <CompassSyncBadge activity={activity} />
                                             <span className="text-muted" style={{ fontSize: '12px' }}>
                                                 <Calendar size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
                                                 {activity.activity_date ? new Date(activity.activity_date).toLocaleDateString() : 'No date'}

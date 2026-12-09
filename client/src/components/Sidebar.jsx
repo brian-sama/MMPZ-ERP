@@ -59,10 +59,12 @@ const compressAvatarImage = (file) =>
     });
 
 function AppSwitcher({ token }) {
+    const [switchError, setSwitchError] = React.useState("");
     const [switching, setSwitching] = React.useState(false);
 
     const handleSwitch = async () => {
         if (switching || !token) return;
+        setSwitchError("");
         setSwitching(true);
         try {
             const res = await fetch('/api/auth/handoff', {
@@ -73,6 +75,7 @@ function AppSwitcher({ token }) {
             const data = await res.json();
             window.location.href = data.handoffUrl;
         } catch {
+            setSwitchError("Compass sign-in could not be completed. Try again.");
             setSwitching(false);
         }
     };
@@ -94,6 +97,9 @@ function AppSwitcher({ token }) {
                 <span style={{ flex: 1 }}>{switching ? 'Switching…' : 'M&E Compass'}</span>
                 <ExternalLink size={12} style={{ opacity: 0.4, flexShrink: 0 }} />
             </button>
+            {switchError && <p role="alert">{switchError}</p>}
+            {import.meta.env.VITE_SEREVO_URL && <a className="sidebar-nav-item" href={import.meta.env.VITE_SEREVO_URL}>
+              <img src="/serevo.png" width="20" height="20" alt="" /> Serevo</a>}
         </div>
     );
 }

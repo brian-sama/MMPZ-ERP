@@ -171,24 +171,9 @@ const syncForm = async (link, config, actorId) => {
                     });
                 }
             }
-        } else if (newCount > 0) {
-            await tx`
-                UPDATE indicators
-                SET
-                    current_value = COALESCE(current_value, 0) + ${newCount},
-                    last_updated = ${new Date().toISOString()}
-                WHERE id::text = ${String(link.indicator_id)}
-            `;
-            await tx`
-                UPDATE me_indicator_summaries
-                SET
-                    reached_value = COALESCE(reached_value, 0) + ${newCount},
-                    participant_total = COALESCE(participant_total, 0) + ${newCount},
-                    updated_at = NOW()
-                WHERE id::text = ${String(link.indicator_id)} OR me_indicator_id = ${String(link.indicator_id)}
-            `;
-            emitRealtimeEvent({ kind: 'data_refresh', entity: 'indicators' });
         }
+        // Kobo responses are counted only after Compass review. Compass pushes the approved
+        // totals to me_indicator_summaries, so this pull never changes indicator values.
     });
 
     return newCount;

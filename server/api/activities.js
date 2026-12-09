@@ -64,7 +64,7 @@ const pushFieldActivityToCompass = async (activityId) => {
     }
 
     const evidenceRows = await sql`
-        SELECT id, file_name, file_path, mime_type, file_size, notes, created_at
+        SELECT id, file_name, file_path, mime_type, NULL::bigint AS file_size, description AS notes, created_at
         FROM volunteer_submissions
         WHERE field_activity_id = ${activityId}
     `;
@@ -130,7 +130,7 @@ const pushFieldActivityToCompass = async (activityId) => {
     }
 };
 
-const tryPushFieldActivityToCompass = async (activityId) => {
+export const tryPushFieldActivityToCompass = async (activityId) => {
     const attemptAt = new Date();
     await sql`
         UPDATE field_activities
@@ -207,20 +207,23 @@ export const handler = async (event) => {
                     location,
                     description,
                     assigned_reviewer_id,
+                    planner_id,
+                    latitude,
+                    longitude,
                     plan_submission_id,
                     status
                 ) VALUES (
                     ${userId},
-                    ${project_id},
-                    ${indicator_id},
+                    ${project_id ?? null},
+                    ${indicator_id ?? null},
                     ${activity_date},
-                    ${location},
-                    ${description},
+                    ${location ?? null},
+                    ${description ?? null},
                     ${assigned_reviewer_id},
                     ${body.planner_id || userId},
                     ${body.latitude ?? null},
                     ${body.longitude ?? null},
-                    ${plan_submission_id},
+                    ${plan_submission_id ?? null},
                     'draft'
                 ) RETURNING *
             `;

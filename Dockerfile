@@ -1,5 +1,7 @@
 # Stage 1: Build Client
 FROM node:20-alpine AS frontend-builder
+ARG VITE_SEREVO_URL
+ENV VITE_SEREVO_URL=$VITE_SEREVO_URL
 ARG GIT_SHA=unknown
 ENV VITE_APP_BUILD_SHA=$GIT_SHA
 WORKDIR /app/client

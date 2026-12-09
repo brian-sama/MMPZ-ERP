@@ -22,6 +22,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_SEREVO_URL: ${VITE_SEREVO_URL:-}
     container_name: mmpz_erp_app
     restart: unless-stopped
     ports:
